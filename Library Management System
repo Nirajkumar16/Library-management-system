@@ -1,0 +1,145 @@
+import java.util.*;
+
+class Book {
+    int id;
+    String title;
+    boolean isIssued;
+
+    Book(int id, String title) {
+        this.id = id;
+        this.title = title;
+        this.isIssued = false;
+    }
+
+    @Override
+    public String toString() {
+        return "Book ID: " + id + ", Title: " + title + ", Issued: " + isIssued;
+    }
+}
+
+class User {
+    int id;
+    String name;
+
+    User(int id, String name) {
+        this.id = id;
+        this.name = name;
+    }
+
+    @Override
+    public String toString() {
+        return "User ID: " + id + ", Name: " + name;
+    }
+}
+
+class Library {
+    List<Book> books = new ArrayList<>();
+    List<User> users = new ArrayList<>();
+    Map<Integer, Integer> issuedBooks = new HashMap<>(); // bookId -> userId
+
+    void addBook(Book book) {
+        books.add(book);
+    }
+
+    void addUser(User user) {
+        users.add(user);
+    }
+
+    void issueBook(int bookId, int userId) {
+        for (Book book : books) {
+            if (book.id == bookId && !book.isIssued) {
+                book.isIssued = true;
+                issuedBooks.put(bookId, userId);
+                System.out.println("Book issued to user.");
+                return;
+            }
+        }
+        System.out.println("Book not available for issue.");
+    }
+
+    void returnBook(int bookId) {
+        for (Book book : books) {
+            if (book.id == bookId && book.isIssued) {
+                book.isIssued = false;
+                issuedBooks.remove(bookId);
+                System.out.println("Book returned successfully.");
+                return;
+            }
+        }
+        System.out.println("Book not found or not issued.");
+    }
+
+    void listBooks() {
+        System.out.println("\n--- Book List ---");
+        for (Book book : books) {
+            System.out.println(book);
+        }
+    }
+
+    void listUsers() {
+        System.out.println("\n--- User List ---");
+        for (User user : users) {
+            System.out.println(user);
+        }
+    }
+}
+
+public class LibrarySystem {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        Library library = new Library();
+
+        while (true) {
+            System.out.println("\n--- Library Menu ---");
+            System.out.println("1. Add Book");
+            System.out.println("2. Add User");
+            System.out.println("3. Issue Book");
+            System.out.println("4. Return Book");
+            System.out.println("5. List Books");
+            System.out.println("6. List Users");
+            System.out.println("7. Exit");
+            System.out.print("Choose an option: ");
+
+            int choice = sc.nextInt();
+            sc.nextLine();
+
+            switch (choice) {
+                case 1 -> {
+                    System.out.print("Enter Book ID: ");
+                    int bookId = sc.nextInt();
+                    sc.nextLine();
+                    System.out.print("Enter Book Title: ");
+                    String title = sc.nextLine();
+                    library.addBook(new Book(bookId, title));
+                }
+                case 2 -> {
+                    System.out.print("Enter User ID: ");
+                    int userId = sc.nextInt();
+                    sc.nextLine();
+                    System.out.print("Enter User Name: ");
+                    String name = sc.nextLine();
+                    library.addUser(new User(userId, name));
+                }
+                case 3 -> {
+                    System.out.print("Enter Book ID to issue: ");
+                    int bookId = sc.nextInt();
+                    System.out.print("Enter User ID: ");
+                    int userId = sc.nextInt();
+                    library.issueBook(bookId, userId);
+                }
+                case 4 -> {
+                    System.out.print("Enter Book ID to return: ");
+                    int bookId = sc.nextInt();
+                    library.returnBook(bookId);
+                }
+                case 5 -> library.listBooks();
+                case 6 -> library.listUsers();
+                case 7 -> {
+                    System.out.println("Exiting Library System.");
+                    return;
+                }
+                default -> System.out.println("Invalid choice.");
+            }
+        }
+    }
+}
